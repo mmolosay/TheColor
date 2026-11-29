@@ -47,6 +47,27 @@ class ColorInputGroupFeatureTest {
     }
 
     @Test
+    fun `given the preferred input type setting is 'Rgb', when it becomes 'Hsv', then 'Hsv' is the first of 'orderedTypes'`() {
+        val flowOfColorInputType = run {
+            val value = DomainColorInputType.Rgb
+            val result = PrefState.Result.HasValue(value)
+            MutableStateFlow<PrefState<DomainColorInputType>>(PrefState.Ready(result))
+        }
+        every { userPreferencesRepository.flowOfColorInputType } returns flowOfColorInputType
+        createSut()
+
+        // 'Hsv' isn't the default value, so the test can't pass by falling back to it
+        flowOfColorInputType.value = run {
+            val value = DomainColorInputType.Hsv
+            val result = PrefState.Result.HasValue(value)
+            PrefState.Ready(result)
+        }
+
+        val viewData = sut.viewData.value.shouldNotBeNull()
+        viewData.orderedTypes.first() shouldBe DomainColorInputType.Hsv
+    }
+
+    @Test
     fun `given the preferred input type setting is already 'Rgb', when the Feature is created, then 'Rgb' is the first of 'orderedTypes' without any coroutine running`() {
         val flowOfColorInputType = run {
             // 'Rgb' isn't the default value, so the test can't pass by falling back to it

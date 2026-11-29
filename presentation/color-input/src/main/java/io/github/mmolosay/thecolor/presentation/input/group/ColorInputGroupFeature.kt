@@ -11,7 +11,6 @@ import io.github.mmolosay.thecolor.utils.mapState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import io.github.mmolosay.thecolor.domain.color.ColorInputType as DomainColorInputType
 
@@ -26,17 +25,18 @@ class ColorInputGroupFeature @AssistedInject constructor(
         store.mapState { state -> with(core) { state.toViewData() } }
 
     init {
-        initPreferredType()
+        collectPreferredType()
     }
 
-    private fun initPreferredType() {
+    private fun collectPreferredType() {
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val type = userPreferencesRepository.flowOfColorInputType
+            userPreferencesRepository.flowOfColorInputType
                 .readyValues(DefaultUserPreferences.PreferredColorInputType)
-                .first()
-            store.update { state ->
-                with(core) { state.applyPreferredType(type) }
-            }
+                .collect { type ->
+                    store.update { state ->
+                        with(core) { state.applyPreferredType(type) }
+                    }
+                }
         }
     }
 
