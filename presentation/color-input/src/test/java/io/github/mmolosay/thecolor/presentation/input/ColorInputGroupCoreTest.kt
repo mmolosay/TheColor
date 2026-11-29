@@ -37,6 +37,18 @@ class ColorInputGroupCoreTest {
     }
 
     @Test
+    fun `given 'Rgb' is the preferred type and no type is selected, when 'applyPreferredType' is invoked with 'Hsv', then 'selectedType' is 'Hsv'`() {
+        with(sut) {
+            val state = initialState().applyPreferredType(DomainColorInputType.Rgb).state
+
+            val applied = state.applyPreferredType(DomainColorInputType.Hsv)
+
+            val viewData = applied.state.toViewData().shouldNotBeNull()
+            viewData.selectedType shouldBe DomainColorInputType.Hsv
+        }
+    }
+
+    @Test
     fun `given the user selected 'Hsv', when 'applyPreferredType' is invoked with 'Rgb', then 'selectedType' stays 'Hsv'`() {
         with(sut) {
             val state = initialState().select(DomainColorInputType.Hsv).state
